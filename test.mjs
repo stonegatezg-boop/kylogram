@@ -69,13 +69,13 @@ const cards = [...html.matchAll(/--card:(#[0-9a-f]{6})/g)].map(m => m[1]);
 assert.ok(cards.length >= 11);
 for (const bg of cards) for (const c of ['#e3ff00', '#11b882', '#ff2bd6', '#2a7bff', '#000000', '#ffffff', '#808080']) assert.ok(L.contrast(L.readable(c, bg), bg) >= 3, `${c} na ${bg}`), assert.ok(L.contrast(L.readable(c, bg, 5.5), bg) >= 5.5, `tekst ${c} na ${bg}`);
 for (const k of L.THEMES) assert.ok(html.includes(`data-theme-set="${k}"`), k);
-for (const [k, v] of Object.entries({ retro90: 'gold', retro80: 'pink', cream: 'sun', green: 'forest', orange: 'sunset', purple: 'rain', navy: 'navy', modern: 'navy', constructor: 'navy' })) assert.equal(L.clean({ people: [], theme: k }).state.theme, v, k);
+for (const [k, v] of Object.entries({ retro90: 'gold', retro80: 'pink', cream: 'sun', green: 'forest', orange: 'sunset', purple: 'rain', bordeaux: 'red', navy: 'navy', modern: 'navy', constructor: 'navy' })) assert.equal(L.clean({ people: [], theme: k }).state.theme, v, k);
 // svaka tema: tekst čitljiv na kartici, polju i gumbu
 const base = html.match(/:root\{([\s\S]*?)\n\}/)[1];
 for (const k of L.THEMES) {
   const css = base + [...html.matchAll(new RegExp(`\\[data-theme=${k}\\]\\{([^}]*--btn[^}]*)\\}`, 'g'))].map(m => m[1]).join(';');
   const v = n => { const h = [...css.matchAll(new RegExp(`--${n}:(#\\w+)`, 'g'))].at(-1)[1]; return h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h };
-  for (const [a, b, min] of [['txt', 'card', 7], ['txt', 'field', 5], ['txt', 'bg', 7], ['muted', 'card', 4.5], ['muted', 'input', 4.5], ['on', 'btn', k === 'dark' || k === 'navy' || k === 'bordeaux' ? 3 : 4.5]])
+  for (const [a, b, min] of [['txt', 'card', 7], ['txt', 'field', 5], ['txt', 'bg', 7], ['muted', 'card', 4.5], ['muted', 'input', 4.5], ['on', 'btn', k === 'dark' || k === 'navy' ? 3 : 4.5]])
     assert.ok(L.contrast(v(a), v(b)) >= min, `${k}: ${a} na ${b} = ${L.contrast(v(a), v(b)).toFixed(2)}`);
 }
 // Jezici: svaki tekst iz koda, tablica, HTML-a i Android dijela ima prijevod s istim brojem umetnutih vrijednosti
