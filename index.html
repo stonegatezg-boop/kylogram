@@ -13,7 +13,7 @@
 :root{
   color-scheme:dark;
   --btn:#375ac4;
-  --bg:#090b10;--card:#151a24;--field:#202838;--input:#0d1119;--line:#30394a;--txt:#f5f6fa;--muted:#9ba6b8;--grid:#30394a;--bad:#ff8a80;--goal:#e3ff00;--trend:#aab6d4;
+  --bg:#090b10;--card:#151a24;--field:#202838;--input:#0d1119;--line:#30394a;--txt:#f5f6fa;--muted:#9ba6b8;--grid:#30394a;--bad:#ff8a80;--goal:#e3ff00;
   --screen:transparent;--r:18px;--rs:11px;
   --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -35,11 +35,6 @@ button:active{filter:brightness(1.25)}
 .muted{color:var(--muted);font-size:13px}
 .row{display:flex;gap:10px;align-items:end}
 .row>label{flex:1;min-width:0}
-[data-add]{gap:8px}
-[data-add]>label{white-space:nowrap}
-[data-add]>label:first-child{flex:0 0 148px}
-[data-add] input[type=date]{font-size:15px;padding:0 28px 0 9px;background-position:right 8px center;background-size:18px}
-[data-add] button{padding:0 11px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--muted)}
 input,select{display:block;width:100%;min-width:0;height:47px;min-height:47px;margin-top:5px;padding:0 14px;border:1px solid var(--line);border-radius:var(--rs);
@@ -67,13 +62,28 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .stats dt{font-size:13px;color:var(--muted)}
 .stats dd{margin:0;font-size:22px;font-weight:800;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats small{font-size:14px}
+.people{gap:8px;margin-bottom:12px}
+.people button{padding:0 13px}
+.hero{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin-bottom:12px}
+.hero b{font-size:52px;font-weight:800;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero small{font-size:22px;letter-spacing:0}
+.target{display:block;width:100%;margin-top:12px;padding:12px 14px;text-align:left}
+.target span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.target i{display:block;height:8px;margin-top:9px;border-radius:4px;background:var(--input);overflow:hidden}
+.target i::before{content:"";display:block;width:var(--done);height:100%;background:var(--pc)}
+.add{position:fixed;z-index:2;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));width:min(792px,100% - 28px);min-height:56px;margin:auto;font-size:18px;box-shadow:0 6px 24px #0009}
+main:has(.add){padding-bottom:76px}
+body:has(main:not([hidden]) .add) #toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+.step{display:flex;gap:10px;margin:14px 0}
+.step input{flex:1;height:64px;margin:0;font-size:30px;font-weight:800;text-align:center}
+.step button{flex:none;width:64px;padding:0;font-size:26px}
 .under{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;margin-top:10px}
 .seg{display:flex;gap:2px;background:var(--field);border-radius:var(--rs);padding:3px}
 .seg button{flex:1;min-height:40px;padding:0 12px;background:none;box-shadow:none;color:var(--muted);font-size:14px;border-radius:9px}
 .seg button[aria-pressed=true]{background:var(--btn);color:#fff}
 .chart{position:relative;background:var(--screen);touch-action:pan-y}
 .chart svg{display:block;width:100%;font:11px var(--body);fill:var(--muted)}
-.chart .grid{stroke:var(--grid,#29292e);stroke-width:1}
+.chart .grid{stroke:var(--grid,#29292e);stroke-width:1;opacity:.55}
 .tip{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;background:var(--txt);color:var(--bg);font-size:13px;font-weight:700;padding:4px 9px;border-radius:7px}
 .keys{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px;font-size:13px;color:var(--muted)}
 .keys svg{width:22px;height:8px;margin-right:6px;vertical-align:middle}
@@ -156,7 +166,7 @@ dialog p{margin:8px 0;overflow-wrap:anywhere}
 [data-theme=purple]{--btn:#9b5cf6;--bg:#0f0a1c;--card:#1c1430;--field:#2a1f45;--input:#0f0a1c;--line:#3b2d5e;--grid:#3b2d5e;--txt:#ffffff;--muted:#b9aad8}
 [data-theme=green] .pri{color:#04140b} /* bijelo na ovoj zelenoj nije čitljivo */
 /* na svijetloj podlozi bijele ikone i žuta linija ne bi se vidjele */
-:is([data-theme=light],[data-theme=cream]){color-scheme:light;--goal:#6b5a00;--trend:#5d6577;--bad:#b3261e}
+:is([data-theme=light],[data-theme=cream]){color-scheme:light;--goal:#6b5a00;--bad:#b3261e}
 [data-theme=cream]{--muted:#5f4d41;--bad:#8c1d18}
 :is([data-theme=light],[data-theme=cream]) :is(input,select){color-scheme:light}
 :is([data-theme=light],[data-theme=cream]) :is(input[type=date],input[type=time]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23222' stroke-width='2' stroke-linecap='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 2v5M16 2v5'/%3E%3C/svg%3E")}
@@ -172,6 +182,7 @@ dialog p{margin:8px 0;overflow-wrap:anywhere}
 [data-theme=retro90] button,[data-theme=retro90] .file{background:#c0c0c0;color:#000;box-shadow:var(--up);font-weight:400}
 [data-theme=retro90] :is(button,.file):active,[data-theme=retro90] button[aria-pressed=true],[data-theme=retro90] button[aria-expanded=true]{box-shadow:var(--down);background:#dcdcdc;color:#000;filter:none}
 [data-theme=retro90] .pri{font-weight:700}
+[data-theme=retro90] .target i{border-radius:0}
 [data-theme=retro90] .bad{color:#a00000}
 [data-theme=retro90] :focus-visible{outline:1px dotted #000;outline-offset:-5px}
 [data-theme=retro90] input,[data-theme=retro90] select{border:0;box-shadow:var(--down);font-family:var(--body);color:#fff}
@@ -195,19 +206,19 @@ dialog p{margin:8px 0;overflow-wrap:anywhere}
 [data-theme=retro80] body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px),radial-gradient(#0000 60%,#0007)}
 [data-theme=retro80] :is(.card,dialog){border:1px solid #ff2bd6;box-shadow:0 0 14px #ff2bd655,inset 0 0 26px #ff2bd61a}
 [data-theme=retro80] h2{font-family:var(--body);text-transform:uppercase;letter-spacing:.09em;color:#3df5ff;text-shadow:0 0 9px #3df5ffaa}
+[data-theme=retro80] .stats dt{font-size:11px;letter-spacing:-.06em}
+[data-theme=retro80] .hero b{color:#ff7be8;text-shadow:0 0 12px #ff2bd6;font-size:46px}
 [data-theme=retro80] .stats dd{color:#ff7be8;text-shadow:0 0 12px #ff2bd6;font-size:19px}
 [data-theme=retro80] button:not(.pri,.pola){border:1px solid #3df5ff88}
 [data-theme=retro80] .seg button{border:0}
 [data-theme=retro80] label{font-size:12px;letter-spacing:-.04em}
 [data-theme=retro80] :is(input[type=date],input[type=time]){font-size:14px}
-[data-theme=retro80] [data-add]>label:first-child{flex-basis:142px}
 
 [data-theme=retro80] :is(#bell,.back,.item,#themes button):is(button){border:0}
 [data-theme=retro80] .icon{color:#3df5ff}
 [data-theme=retro80] #settings .card{border-radius:4px}
 [data-theme=retro80] .pri,[data-theme=retro80] .file{box-shadow:0 0 12px #a0f}
 [data-theme=retro80] .line{filter:drop-shadow(0 0 5px currentColor)}
-@media (min-width:560px){[data-add]>label:first-child,[data-theme=retro80] [data-add]>label:first-child{flex:1}}
 @media (max-width:420px){.stats dd{font-size:20px}.stats div{padding:9px}}
 </style>
 </head>
@@ -218,10 +229,14 @@ dialog p{margin:8px 0;overflow-wrap:anywhere}
   <button id="gear" class="icon" aria-label="Postavke"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.200a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400zM19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-2.900 1.200V21a2 2 0 1 1-4 0v-.1A1.700 1.700 0 0 0 7 19.700l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1A1.700 1.700 0 0 0 3 14H3a2 2 0 1 1 0-4h.1A1.700 1.700 0 0 0 4.300 7l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1A1.700 1.700 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1A1.700 1.700 0 0 0 20.900 10H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button>
 </header>
 <main class="wrap" id="main"></main>
-<section class="wrap" id="settings" aria-label="Postavke" hidden>
+<section class="wrap" id="settings" hidden>
+<div id="p-his" hidden>
+  <div class="bar"><button class="icon back" aria-label="Natrag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><h2>Povijest</h2></div>
+  <div id="his"></div>
+</div>
 <div id="p-home">
   <div class="bar"><button class="icon back" aria-label="Natrag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><svg class="mark" viewBox="-34 -125 1400 1400" aria-hidden="true"><path d="M345 367h176v231L870 250 988 369 460 900H345zM667 702h206v198H667z"/></svg><h2>Postavke</h2></div>
-  <div class="card menu"><button class="item" data-go="rem" style="--pc:#ff9f0a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 8h16c0-1-2-2-2-8M10 21h4"/></svg></i><span>Obavijesti<small id="sub-rem"></small></span></button><button class="item" data-go="bak" style="--pc:#5e9bff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></i><span>Backup<small id="sub-bak">Izvoz i uvoz svih podataka</small></span></button></div>
+  <div class="card menu"><button class="item" data-go="rem" style="--pc:#ff9f0a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 8h16c0-1-2-2-2-8M10 21h4"/></svg></i><span>Obavijesti<small id="sub-rem"></small></span></button><button class="item" data-go="bak" style="--pc:#5e9bff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg></i><span>Backup<small id="sub-bak"></small></span></button></div>
   <div class="card menu"><button class="item" data-go="the" style="--pc:#8e6cff"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 2-2 0-1.500-1-1.500-1-2.500s.8-1.500 2-1.500h2a4 4 0 0 0 4-4c0-4.500-4-8-9-8zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg></i><span>Tema<small id="sub-the"></small></span></button></div>
   <div class="ver" id="ver"></div>
 </div>
@@ -299,15 +314,37 @@ function clean(raw){
     {id:own(r.id),date:r.date,time:r.time,text:r.text.trim().slice(0,120),repeat:r.repeat,active:r.active!==false}:null);
   return {bad,state:{people,reminders,
     active:raw.active==='all'&&people.length||people.some(p=>p.id===raw.active)?raw.active:people[0]?.id??null,
+    backupAt:isDate(raw.backupAt)?raw.backupAt:'',backupLater:isDate(raw.backupLater)?raw.backupLater:'',
     theme:THEMES.includes(raw.theme)?raw.theme:'modern',range:Object.hasOwn(RANGES,raw.range)?String(raw.range):'30'}};
 }
 
-function trend(pts){ // linearna regresija; ispod 3 točke samo bi prekrila liniju težine
-  if(pts.length<3)return null;
-  const n=pts.length,mx=pts.reduce((s,p)=>s+p.t,0)/n,my=pts.reduce((s,p)=>s+p.kg,0)/n,den=pts.reduce((s,p)=>s+(p.t-mx)**2,0);
-  if(!den)return null;
-  const k=pts.reduce((s,p)=>s+(p.t-mx)*(p.kg-my),0)/den;
-  return t=>my+k*(t-mx);
+// Zaglađeni trend: za svako mjerenje pravac kroz dotadašnja, s time da starija vrijede sve manje.
+// Pravac (umjesto prosjeka) ne kasni za stvarnom promjenom, a vrijeme u danima podnosi propuštena vaganja.
+function trend(pts){ // pts poredani po datumu: {t: dan, kg}
+  const TAU=14,CALM=50; // CALM drži nagib blizu nule dok je mjerenja premalo da bi nešto značio
+  return pts.map((p,i)=>{
+    let w=0,wt=0,wk=0;const near=[];
+    for(let j=i;j>=0&&p.t-pts[j].t<TAU*8;j--){const q=pts[j],a=Math.exp((q.t-p.t)/TAU),t=q.t-p.t;near.push([a,t,q.kg]);w+=a;wt+=a*t;wk+=a*q.kg}
+    const mt=wt/w,mk=wk/w;let tt=CALM,tk=0;
+    for(const [a,t,kg] of near){tt+=a*(t-mt)**2;tk+=a*(t-mt)*(kg-mk)}
+    return mk-tk/tt*mt;
+  });
+}
+const withDays=a=>byDate(a).map(p=>({...p,t:day(p.date)}));
+// Prosjek zadnjih 7 dana i promjena trenda svedena na tjedan; null kad nema dovoljno svježih mjerenja.
+function week(weights,now=today()){
+  const pts=withDays(weights),n=day(now),recent=pts.filter(p=>p.t>n-7);
+  if(!recent.length)return {avg:null,rate:null};
+  const tr=trend(pts),i=pts.findLastIndex(p=>p.t<=n-7&&p.t>=n-14),last=pts.length-1;
+  return {avg:recent.reduce((s,p)=>s+p.kg,0)/recent.length,rate:i<0?null:(tr[last]-tr[i])*7/(pts[last].t-pts[i].t)};
+}
+function progress(first,last,goal){ // put od prvog mjerenja do cilja, u postocima
+  const left=goal-last,whole=goal-first;
+  return {left:Math.abs(left),done:!left||left*whole<0?100:whole?Math.max(0,Math.floor((1-left/whole)*100)):0};
+}
+function backupDue(s,now=today()){
+  if(s.backupLater>now)return false;
+  return s.backupAt?day(now)-day(s.backupAt)>=30:s.people.reduce((n,p)=>n+p.weights.length+p.heights.length,0)>=5;
 }
 function yAxis(shown,all,goal){
   const lo=Math.min(...shown),hi=Math.max(...shown);
@@ -319,9 +356,9 @@ function yAxis(shown,all,goal){
   const ticks=[];for(let v=Math.ceil(min/step)*step;v<=max+1e-9;v+=step)ticks.push(v);
   return {min,max,ticks};
 }
-function chart({series,goal,range,width,now=today(),withTrend}){
+function chart({series,goal,range,width,now=today()}){
   const from=range==='all'?-Infinity:day(now)-range;
-  const vis=series.map(s=>({...s,pts:byDate(s.pts).map(p=>({...p,t:day(p.date)})).filter(p=>p.t>=from)})).filter(s=>s.pts.length);
+  const vis=series.map(s=>{const pts=withDays(s.pts),tr=trend(pts);return {...s,pts:pts.map((p,i)=>({...p,tr:tr[i]})).filter(p=>p.t>=from)}}).filter(s=>s.pts.length);
   if(!vis.length)return null;
   const flat=vis.flatMap(s=>s.pts),ts=flat.map(p=>p.t);
   let t0=range==='all'?Math.min(...ts):from,t1=range==='all'?Math.max(...ts):Math.max(day(now),...ts);
@@ -337,11 +374,10 @@ function chart({series,goal,range,width,now=today(),withTrend}){
   if(goal)o+=`<path class="goal" d="M${L} ${y(goal)}H${W-R}" stroke="var(--goal)" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R}" y="${y(goal)-6}" text-anchor="end" fill="var(--goal)">Cilj ${num(goal,0)} kg</text>`;
   const hits=[];
   for(const s of vis){
-    const f=withTrend&&trend(s.pts),a=s.pts[0].t,b=s.pts.at(-1).t,r=s.pts.length>120?1.6:s.pts.length>45?2.6:4;
-    if(f)o+=`<path class="trend" clip-path="url(#clip)" d="M${x(a)} ${y(f(a))}L${x(b)} ${y(f(b))}" stroke="var(--trend)" stroke-width="1.5" stroke-dasharray="5 5"/>`;
-    o+=`<path class="line" color="${s.color}" d="${s.pts.map((p,i)=>(i?'L':'M')+x(p.t)+' '+y(p.kg)).join('')}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-    for(const p of s.pts){o+=`<circle cx="${x(p.t)}" cy="${y(p.kg)}" r="${r}" fill="${s.color}"/>`;
+    const r=s.pts.length>120?1.8:s.pts.length>45?2.6:3.6;
+    for(const p of s.pts){o+=`<circle cx="${x(p.t)}" cy="${y(p.kg)}" r="${r}" fill="${s.color}" opacity="${s.pts.length>1?.45:1}"/>`;
       hits.push({x:x(p.t),y:y(p.kg),text:`${s.name?s.name+' · ':''}${num(p.kg)} kg · ${hr(p.date)}`})}
+    if(s.pts.length>1)o+=`<path class="line" color="${s.color}" d="${s.pts.map((p,i)=>(i?'L':'M')+x(p.t)+' '+y(p.tr)).join('')}" fill="none" stroke="${s.color}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   return {svg:`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="Graf težine, ${flat.length} mjerenja">${o}</svg>`,hits};
 }
@@ -367,9 +403,9 @@ function ics(r,stamp=new Date()){
 }
 </script>
 <script>
-const VERSION='1.0.0',BUILD='22.12.2026. 13:58',KEY='kilogram.v2';
+const VERSION='1.1.0',BUILD='22.12.2026. 14:11',KEY='kilogram.v2';
 const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg');
-let data,editing=null,showAll={weights:false,heights:false},photoUrls=[],photoRun=0;
+let data,editing=null,photoUrls=[],photoRun=0;
 
 /* ---------- pohrana ---------- */
 function load(){
@@ -403,6 +439,7 @@ function toast(text,action,fn){
 function ask(html,buttons){ // prvi gumb je zadani (Enter)
   dlg.innerHTML=`<form method="dialog" novalidate>${html}<div class="acts">${buttons.map(([v,t,c=''])=>`<button value="${v}" class="${c}">${t}</button>`).join('')}</div></form>`;
   dlg.showModal();
+  const t=$('#toast');if(t.matches(':popover-open')){t.hidePopover();t.showPopover()} // poruka o grešci ostaje iznad ponovno otvorenog dijaloga
   return new Promise(ok=>{
     dlg.firstChild.onsubmit=e=>{e.preventDefault();dlg.close();ok(e.submitter?.value||'')};
     // 'close' zna zakasniti i stići kad je već otvoren sljedeći dijalog; tada se ne odnosi na njega
@@ -417,7 +454,7 @@ function show(p){
   if(!page&&p)mainY=scrollY;
   const back=page&&!p;page=p;
   $('.top').hidden=main.hidden=!!p;$('#settings').hidden=!p;
-  for(const id of ['home','rem','bak','the'])$('#p-'+id).hidden=id!==p;
+  for(const id of ['home','rem','bak','the','his'])$('#p-'+id).hidden=id!==p;
   if(p){renderSettings();$(`#p-${p} .back`).focus({preventScroll:true})}else drawChart();
   scrollTo(0,back?mainY:0);
 }
@@ -431,6 +468,8 @@ addEventListener('popstate',e=>show(e.state?.p||''));
 function renderSettings(){
   const n=data.reminders.filter(r=>isActive(r)).length;
   $('#sub-rem').textContent=n?`Aktivnih podsjetnika: ${n}`:'Podsjetnici u kalendaru';
+  $('#sub-bak').textContent=data.backupAt?`Zadnji: ${hr(data.backupAt)}`:'Izvoz i uvoz svih podataka';
+  if(page==='his')renderHistory();
   $('#sub-the').textContent=$(`[data-theme-set=${data.theme}]`).textContent;
 }
 
@@ -443,33 +482,42 @@ function render(){
     data.people.push(p);data.active=p.id;try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}
   }
   const p=person();
-  main.innerHTML=editing?formView():peopleCard()+(p?personView(p):allView());
+  main.innerHTML=editing?formView():peopleRow()+backupCard()+(p?personView(p):allView());
   renderReminders();renderSettings();
   if(!editing){drawChart();if(p)renderPhotos()}
 }
 const rangeSelect=()=>`<select id="range" aria-label="Razdoblje" style="width:130px;margin:0">${['7','30','365','all'].map(k=>`<option value="${k}" ${data.range===k?'selected':''}>${RANGES[k]}</option>`).join('')}</select>`;
-const peopleCard=()=>`<section class="card"><div class="head"><h2>Osoba</h2><button data-new>＋ Dodaj</button></div><div class="row"><label><select id="who" aria-label="Osoba" style="margin:0">${data.active==='all'?'<option value="all" selected>Svi</option>':''}${data.people.map(q=>`<option value="${q.id}" ${q.id===data.active?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label>${data.active==='all'?'':'<button data-edit>Uredi</button>'}<button data-all aria-pressed="${data.active==='all'}">Svi</button></div></section>`;
+const peopleRow=()=>`<div class="row people"><label><select id="who" aria-label="Osoba" style="margin:0">${data.active==='all'?'<option value="all" selected>Svi</option>':''}${data.people.map(q=>`<option value="${q.id}" ${q.id===data.active?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label>${data.active==='all'?'':'<button data-edit>Uredi</button>'}<button data-all aria-pressed="${data.active==='all'}">Svi</button><button data-new aria-label="Dodaj osobu">＋</button></div>`;
+const backupCard=()=>backupDue(data)?`<section class="card"><p>${data.backupAt?`Zadnji backup je od ${hr(data.backupAt)}`:'Još nemaš backup.'} Podaci postoje samo na ovom uređaju.</p><div class="row" style="margin-top:12px"><button class="pri" data-exp style="flex:1">Izvezi</button><button data-later style="flex:1">Kasnije</button></div></section>`:'';
 function facts(p){
   const w=byDate(p.weights),last=w.at(-1),h=latest(p.heights),a=p.birth?age(p.birth):null;
   return {last,h,a,b:last&&h?bmi(last.kg,h.cm):null,diff:w.length>1?last.kg-w[0].kg:null,first:w[0]};
 }
+const r1=n=>Math.round(n*10)/10;
+function goalButton(p,f){
+  if(!p.goal)return '<button class="target" data-goal>Postavi ciljanu težinu</button>';
+  const g=f.last&&progress(f.first.kg,f.last.kg,p.goal);
+  return `<button class="target" data-goal style="--pc:${visible(p.color)};--done:${g?g.done:0}%"><span><b>Cilj ${num(p.goal,0)} kg</b>${g?`<span>${g.done===100?'Dostignut':`još ${num(r1(g.left))} kg`}</span>`:''}</span>${g?'<i></i>':''}</button>`;
+}
 function personView(p){
-  const f=facts(p),t=today();
-  return `<section class="card"><dl class="stats"><div><dt>Težina</dt><dd>${f.last?num(f.last.kg)+'<small> kg</small>':'—'}</dd></div><div><dt>BMI</dt><dd>${f.b?num(+f.b.toFixed(1)):'—'}</dd></div><div><dt>Dob</dt><dd>${f.a??'—'}</dd></div></dl>
-    <div class="under muted"><span>Promjena: ${f.diff===null?'—':signed(f.diff)+' kg'}</span><span>Visina: ${f.h?num(f.h.cm,0)+' cm':'—'}</span></div></section>
-  <section class="card"><div class="head"><h2>Ciljana težina</h2><span class="muted">20–400 kg</span></div><form class="row" id="goalForm" novalidate><label><input name="goal" aria-label="Ciljana težina u kg" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${p.goal?num(p.goal,0):''}" placeholder="Cilj u kg" style="margin:0"></label><button class="pri">OK</button></form></section>
-  <section class="card"><div class="head"><h2>Graf težine</h2>${rangeSelect()}</div><div class="chart" id="chart"></div></section>
-  <section class="card"><div class="head"><h2>Novi unos</h2></div><div class="form">
-    <form class="row" data-add="weights" novalidate><label>Datum<input type="date" name="date" value="${t}" max="${t}"></label><label>Težina (kg)<input name="val" inputmode="decimal" autocomplete="off" placeholder="82,5"></label><button class="pri">Spremi</button></form>
-    <form class="row" data-add="heights" novalidate><label>Datum visine<input type="date" name="date" value="${t}" max="${t}"></label><label>Visina (cm)<input name="val" inputmode="decimal" autocomplete="off" placeholder="183"></label><button>Spremi</button></form></div>
-    ${entryList(p,'weights')}${entryList(p,'heights')}</section>
-  <section class="card"><div class="head"><h2>Fotografije</h2><label class="file">＋ Fotografiraj<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="photos" class="photos"></div><p class="muted">Fotografije se čuvaju lokalno na uređaju.</p></section>`;
+  const f=facts(p),w=week(p.weights),kg='<small> kg</small>',n=p.weights.length+p.heights.length;
+  return `<section class="card"><div class="hero"><b>${f.last?num(f.last.kg)+kg:'—'}</b><span class="muted">${f.last?f.last.date===today()?'danas':hr(f.last.date):''}</span></div>
+    <dl class="stats"><div><dt>Tjedno</dt><dd>${w.rate===null?'—':signed(r1(w.rate))+kg}</dd></div><div><dt>Prosjek 7 d.</dt><dd>${w.avg===null?'—':num(r1(w.avg))+kg}</dd></div><div><dt>BMI</dt><dd>${f.b?num(r1(f.b)):'—'}</dd></div></dl>
+    ${goalButton(p,f)}
+    <div class="under muted"><span>Ukupno: ${f.diff===null?'—':signed(f.diff)+' kg'}</span><span>Visina: ${f.h?num(f.h.cm,0)+' cm':'—'}</span><span>Dob: ${f.a??'—'}</span></div>
+    ${f.h?'':'<button data-add="heights" style="width:100%;margin-top:12px">＋ Dodaj visinu za BMI</button>'}</section>
+  <section class="card"><div class="head"><h2>Graf težine</h2>${rangeSelect()}</div><div class="chart" id="chart"></div>
+    ${n?`<div class="keys" style="--pc:${visible(p.color)}"><span><svg viewBox="0 0 22 8" aria-hidden="true"><circle cx="11" cy="4" r="3.600" fill="var(--pc)" opacity=".45"/></svg>mjerenje</span><span><svg viewBox="0 0 22 8" aria-hidden="true"><path d="M1 4h20" stroke="var(--pc)" stroke-width="3.500"/></svg>trend</span></div><button data-go="his" style="width:100%;margin-top:14px">Povijest mjerenja (${n})</button>`:''}</section>
+  <section class="card"><div class="head"><h2>Fotografije</h2><label class="file">＋ Fotografiraj<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="photos" class="photos"></div><p class="muted">Fotografije se čuvaju lokalno na uređaju.</p></section>
+  <button class="pri add" data-add="weights">＋ Unesi težinu</button>`;
+}
+function renderHistory(){
+  const p=person();
+  $('#his').innerHTML=p?['weights','heights'].map(k=>`<div class="card"><div class="head"><h2>${LIMITS[k][3]}</h2><button data-add="${k}">＋ Unesi</button></div>${entryList(p,k)}</div>`).join(''):'<p class="muted">Odaberi jednu osobu.</p>';
 }
 function entryList(p,kind){
-  const [k]=LIMITS[kind],a=byDate(p[kind]);if(!a.length)return '';
-  const rows=a.map((e,i)=>({...e,d:i?e[k]-a[i-1][k]:null})).reverse(),shown=showAll[kind]?rows:rows.slice(0,kind==='weights'?5:2);
-  return `<ul class="list">${shown.map(e=>`<li><span><b>${num(e[k],kind==='weights'?1:0)} ${k}</b><span class="muted">${hr(e.date)}</span></span><span class="d">${e.d?signed(e.d):''}</span><button data-entry="${e.id}" data-kind="${kind}" aria-label="Uredi ${num(e[k])} ${k}, ${hr(e.date)}">Uredi</button></li>`).join('')}</ul>
-    ${rows.length>shown.length||showAll[kind]?`<button data-more="${kind}" style="width:100%">${showAll[kind]?'Prikaži manje':`Prikaži sve (${rows.length})`}</button>`:''}`;
+  const [k]=LIMITS[kind],a=byDate(p[kind]);if(!a.length)return '<p class="muted">Još nema unosa.</p>';
+  return `<ul class="list">${a.map((e,i)=>({...e,d:i?e[k]-a[i-1][k]:null})).reverse().map(e=>`<li><span><b>${num(e[k],kind==='weights'?1:0)} ${k}</b><span class="muted">${hr(e.date)}</span></span><span class="d">${e.d?signed(e.d):''}</span><button data-entry="${e.id}" data-kind="${kind}" aria-label="Uredi ${num(e[k])} ${k}, ${hr(e.date)}">Uredi</button></li>`).join('')}</ul>`;
 }
 function allView(){
   return `<section class="card"><div class="head"><h2>Usporedba svih osoba</h2>${rangeSelect()}</div><div class="chart" id="chart"></div>
@@ -489,7 +537,7 @@ function formView(){
 function drawChart(){
   const el=$('#chart');if(!el)return;
   const p=person(),series=(p?[p]:data.people).map(q=>({name:p?'':q.name,color:visible(q.color),pts:q.weights}));
-  const c=chart({series,goal:p?.goal,range:data.range,width:Math.max(260,el.clientWidth-(data.theme==='retro90'?8:0)),withTrend:!!p});
+  const c=chart({series,goal:p?.goal,range:data.range,width:Math.max(260,el.clientWidth-(data.theme==='retro90'?8:0))});
   if(!c){el.innerHTML=`<p class="empty">${series.some(s=>s.pts.length)?'Nema mjerenja u ovom razdoblju.':'Dodaj prvi unos težine za prikaz grafa.'}</p>`;el.onpointerdown=el.onpointermove=null;return}
   el.innerHTML=c.svg+'<div class="tip" hidden></div>';
   const tip=el.querySelector('.tip'),svg=el.querySelector('svg');
@@ -539,17 +587,25 @@ function readEntry(kind,form){
   if(!inRange(val,lo,hi)){toast(`${label} mora biti broj između ${lo} i ${hi} ${k}.`);form.elements.val.focus();return null}
   return {date,[k]:val};
 }
-async function addEntry(kind,form){
-  const p=person(),k=LIMITS[kind][0],e=readEntry(kind,form);if(!e)return;
-  const old=p[kind].find(x=>x.date===e.date);
-  if(old&&old[k]!==e[k]&&await ask(`<h2>Zamijeniti unos?</h2><p>Za ${hr(e.date)} već je upisano ${num(old[k])} ${k}. Novi unos je ${num(e[k])} ${k}.</p>`,[['ok','Zamijeni','pri'],['','Odustani']])!=='ok')return;
-  if(old)Object.assign(old,e);else p[kind].push({id:uid(),...e});
-  if(save()){navigator.storage?.persist?.();render();toast('Spremljeno.')}
+const entryFields=(kind,v)=>{const [k,,,label]=LIMITS[kind],s=kind==='weights'?.1:.5;
+  return `<h2>${label}</h2><div class="step"><button type="button" data-step="${-s}" aria-label="Manje za ${num(s)} ${k}">−</button><input name="val" aria-label="${label} u ${k}" inputmode="decimal" autocomplete="off" value="${esc(v.val)}" ${v.val?'':'autofocus'}><button type="button" data-step="${s}" aria-label="Više za ${num(s)} ${k}">＋</button></div><label>Datum<input type="date" name="date" max="${today()}" value="${v.date}"></label>`};
+async function addEntry(kind){
+  const p=person(),k=LIMITS[kind][0],last=latest(p[kind]);let v={date:today(),val:last?num(last[k]):''};
+  for(;;){
+    if(await ask(entryFields(kind,v),[['save','Spremi','pri'],['','Odustani']])!=='save')return;
+    const form=dlg.querySelector('form');v={date:form.elements.date.value,val:form.elements.val.value};
+    const e=readEntry(kind,form);if(!e)continue;
+    const old=p[kind].find(x=>x.date===e.date);
+    if(old&&old[k]!==e[k]&&await ask(`<h2>Zamijeniti unos?</h2><p>Za ${hr(e.date)} već je upisano ${num(old[k])} ${k}. Novi unos je ${num(e[k])} ${k}.</p>`,[['ok','Zamijeni','pri'],['','Odustani']])!=='ok')continue;
+    if(old)Object.assign(old,e);else p[kind].push({id:uid(),...e});
+    if(save()){navigator.storage?.persist?.();render();toast('Spremljeno.')}
+    return;
+  }
 }
 async function editEntry(kind,id){
-  const p=person(),[k,,,label]=LIMITS[kind],e=p[kind].find(x=>x.id===id);let v={date:e.date,val:num(e[k],0)};
+  const p=person(),[k]=LIMITS[kind],e=p[kind].find(x=>x.id===id);let v={date:e.date,val:num(e[k],0)};
   for(;;){
-    const r=await ask(`<h2>${label}</h2><div class="row" style="margin-top:12px"><label>Datum<input type="date" name="date" max="${today()}" value="${v.date}"></label><label>${label} (${k})<input name="val" inputmode="decimal" autocomplete="off" value="${esc(v.val)}"></label></div>`,[['save','Spremi','pri'],['del','Obriši','bad'],['','Odustani']]);
+    const r=await ask(entryFields(kind,v),[['save','Spremi','pri'],['del','Obriši','bad'],['','Odustani']]);
     if(r==='del'){if(!await confirmBad('Obrisati unos?',`${num(e[k])} ${k}, ${hr(e.date)}`,'Obriši'))return;p[kind]=p[kind].filter(x=>x!==e);break}
     if(r!=='save')return;
     const form=dlg.querySelector('form');v={date:form.elements.date.value,val:form.elements.val.value};
@@ -559,10 +615,15 @@ async function editEntry(kind,id){
   }
   if(save())render();
 }
-function saveGoal(form){
-  const raw=form.elements.goal.value.trim(),v=raw===''?null:parseNum(raw);
-  if(v!==null&&!inRange(v,20,400))return toast('Cilj mora biti broj između 20 i 400 kg.');
-  document.activeElement?.blur();person().goal=v;if(save()){render();toast(v===null?'Cilj je obrisan.':'Cilj je spremljen.')}
+async function editGoal(){
+  const p=person();let val=p.goal?num(p.goal,0):'';
+  for(;;){
+    if(await ask(`<h2>Ciljana težina</h2><label style="margin-top:12px">Cilj u kg (20–400)<input name="goal" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(val)}" autofocus></label><p class="muted">Prazno polje briše cilj.</p>`,[['save','Spremi','pri'],['','Odustani']])!=='save')return;
+    val=dlg.querySelector('form').elements.goal.value.trim();const v=val===''?null:parseNum(val);
+    if(v!==null&&!inRange(v,20,400)){toast('Cilj mora biti broj između 20 i 400 kg.');continue}
+    p.goal=v;if(save()){render();toast(v===null?'Cilj je obrisan.':'Cilj je spremljen.')}
+    return;
+  }
 }
 function saveProfile(form){
   const name=form.elements.name.value.trim(),birth=form.elements.birth.value;
@@ -605,19 +666,23 @@ function fromUrl(s){
   const m=/^data:(image\/(?:jpeg|png|webp|gif|heic|heif|avif));base64,([A-Za-z0-9+/=]+)$/.exec(s);if(!m)return null;
   try{return new Blob([Uint8Array.from(atob(m[2]),c=>c.charCodeAt(0))],{type:m[1]})}catch{return null}
 }
+function backupSaved(){ // u Android aplikaciji zove je MainActivity tek kad je datoteka stvarno zapisana
+  data.backupAt=today();data.backupLater='';if(save()){renderSettings();if(!editing)render()}
+}
 async function exportBackup(){
   try{
     const list=await photos('readonly',s=>s.getAll()),out=[];
     for(const x of list)out.push({...x,blob:await toUrl(x.blob)});
     const d=new Date();
     download(new File([JSON.stringify({app:'kylogram',version:VERSION,exportedAt:d.toISOString(),state:data,photos:out})],`kylogram-backup-${iso(d)}_${pad(d.getHours())}-${pad(d.getMinutes())}.json`,{type:'application/json'}));
-    if(!window.Android)toast(`Backup je izvezen, fotografija: ${out.length}.`);
+    if(!window.Android){backupSaved();toast(`Backup je izvezen, fotografija: ${out.length}.`)}
   }catch{toast('Izvoz nije uspio.')}
 }
 async function importBackup(file){
   let next,list=[],bad=0;
   try{
-    const o=JSON.parse(await file.text()),r=clean(o?.state||o);next=r.state;bad=r.bad;
+    const o=JSON.parse(await file.text()),r=clean(o?.state||o);next=r.state;bad=r.bad;next.backupLater='';
+    const made=String(o.exportedAt||'').slice(0,10);if(isDate(made))next.backupAt=made;
     const seen=new Set();
     for(const x of Array.isArray(o.photos)?o.photos:[]){
       const blob=x&&typeof x.blob==='string'?fromUrl(x.blob):null;
@@ -649,20 +714,21 @@ document.addEventListener('click',e=>{
   else if('cancel' in d){editing=null;render()}
   else if('delperson' in d)deletePerson();
   else if(d.entry)editEntry(d.kind,d.entry);
-  else if(d.more){showAll[d.more]=!showAll[d.more];render()}
+  else if(d.add)addEntry(d.add);
+  else if(d.step){const f=t.form.elements.val,v=parseNum(f.value);if(v)f.value=num(Math.max(1,Math.round((v+ +d.step)*100)/100))}
+  else if('goal' in d)editGoal();
+  else if('later' in d){data.backupLater=iso(new Date(Date.now()+7*864e5));save();render()}
   else if(d.photo)openPhoto(t);
   else if(d.themeSet){data.theme=d.themeSet;save();if(editing){document.documentElement.dataset.theme=data.theme;paintBars();document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b===t))}else render()}
   else if(d.ics)shareIcs(data.reminders.find(r=>r.id===d.ics));
   else if(d.toggle){const r=data.reminders.find(r=>r.id===d.toggle);r.active=!r.active;save();renderReminders()}
   else if(d.delrem){data.reminders=data.reminders.filter(r=>r.id!==d.delrem);save();renderReminders()}
-  else if(t.id==='exp')exportBackup();
+  else if(t.id==='exp'||'exp' in d)exportBackup();
   else if(t.id==='imp')$('#impFile').click();
 });
 document.addEventListener('submit',e=>{
   const f=e.target;if(f.method==='dialog')return;e.preventDefault();
-  if(f.dataset.add)addEntry(f.dataset.add,f);
-  else if(f.id==='goalForm')saveGoal(f);
-  else if(f.id==='profile')saveProfile(f);
+  if(f.id==='profile')saveProfile(f);
   else if(f.id==='remForm'){
     const v=Object.fromEntries(new FormData(f)),text=v.text.trim();
     if(!isDate(v.date)||!isTime(v.time)||!text)return toast('Upiši datum, vrijeme i tekst podsjetnika.');
@@ -672,7 +738,7 @@ document.addEventListener('submit',e=>{
   }
 });
 main.addEventListener('change',e=>{
-  if(e.target.id==='who'){data.active=e.target.value;showAll={weights:false,heights:false};save();render()}
+  if(e.target.id==='who'){data.active=e.target.value;save();render()}
   if(e.target.id==='range'){data.range=e.target.value;save();drawChart()}
   if(e.target.id==='shot'&&e.target.files[0]){addPhoto(e.target.files[0],data.active);e.target.value=''}
   if(e.target.name==='preset'||e.target.name==='custom'){ // ponovni prikaz ne smije izgubiti upisano ime i datum
@@ -680,6 +746,7 @@ main.addEventListener('change',e=>{
     const g=$('#profile').elements;g.name.value=n;g.birth.value=b;
   }
 });
+dlg.addEventListener('focusin',e=>{if(e.target.name==='val')e.target.select()}); // tipkanje odmah zamjenjuje ponuđenu vrijednost
 $('#impFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)importBackup(f)};
 $('#remForm').elements.date.onchange=renderRepeat;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dlg.open&&page)history.back()});

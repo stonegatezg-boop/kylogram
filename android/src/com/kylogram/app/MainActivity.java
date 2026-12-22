@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
             if (!ok || data == null || text == null) return;
             try (OutputStream out = getContentResolver().openOutputStream(data.getData(), "wt")) {
                 out.write(text.getBytes(StandardCharsets.UTF_8));
+                web.evaluateJavascript("backupSaved()", null);
                 message("Backup je spremljen.");
             } catch (Exception e) {
                 message("Backup NIJE spremljen. Pokušaj ponovno na drugo mjesto.");

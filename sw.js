@@ -1,4 +1,4 @@
-const CACHE = 'kylogram-20261222135840';
+const CACHE = 'kylogram-20261222141127';
 const FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
