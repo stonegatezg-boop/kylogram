@@ -37,7 +37,8 @@ button:active{filter:brightness(1.25)}
 .row>label{flex:1;min-width:0}
 [data-add]{gap:8px}
 [data-add]>label{white-space:nowrap}
-[data-add]>label:first-child{flex:0 0 142px}
+[data-add]>label:first-child{flex:0 0 148px}
+[data-add] input[type=date]{font-size:15px;padding:0 28px 0 9px;background-position:right 8px center;background-size:18px}
 [data-add] button{padding:0 11px}
 .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 label{display:block;font-size:13px;color:var(--muted)}
@@ -366,7 +367,7 @@ function ics(r,stamp=new Date()){
 }
 </script>
 <script>
-const VERSION='1.0.0',BUILD='22.12.2026. 13:44',KEY='kilogram.v2';
+const VERSION='1.0.0',BUILD='22.12.2026. 13:58',KEY='kilogram.v2';
 const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg');
 let data,editing=null,showAll={weights:false,heights:false},photoUrls=[],photoRun=0;
 
@@ -420,6 +421,11 @@ function show(p){
   if(p){renderSettings();$(`#p-${p} .back`).focus({preventScroll:true})}else drawChart();
   scrollTo(0,back?mainY:0);
 }
+function paintBars(){if(window.Android){const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();Android.bars(c,lum(c)>.4)}}
+function nativeBack(){ // Androidova tipka natrag; false znači da aplikacija ide u pozadinu
+  if(dlg.open)dlg.close();else if(page)history.back();else if(editing){editing=null;render()}else return false;
+  return true;
+}
 const go=p=>{history.pushState({p},'');show(p)};
 addEventListener('popstate',e=>show(e.state?.p||''));
 function renderSettings(){
@@ -430,7 +436,7 @@ function renderSettings(){
 
 /* ---------- prikaz ---------- */
 function render(){
-  document.documentElement.dataset.theme=data.theme;
+  document.documentElement.dataset.theme=data.theme;paintBars();
   document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themeSet===data.theme));
   if(!data.people.length){ // sprema se odmah jer fotografije pamte id osobe
     const p={id:uid(),name:'Moja osoba',birth:'',color:COLORS[1][1],goal:null,weights:[],heights:[]};
@@ -575,13 +581,15 @@ async function deletePerson(){
 }
 
 /* ---------- datoteke i podsjetnici ---------- */
-function download(file){
+// U Android aplikaciji (mapa android/) postoji most window.Android; u pregledniku ga nema.
+async function download(file){
+  if(window.Android)return Android.save(file.name,await file.text());
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 async function shareIcs(r){
   const file=new File([ics(r)],`kylogram-podsjetnik-${r.date}.ics`,{type:'text/calendar'});
   if(navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file],title:r.text})}catch(e){if(e.name==='AbortError')return}
-  download(file);toast('Otvori preuzetu datoteku i dodaj je u kalendar.');
+  download(file);if(!window.Android)toast('Otvori preuzetu datoteku i dodaj je u kalendar.');
 }
 function renderRepeat(){
   const f=$('#remForm').elements,cur=f.repeat.value||'';if(!isDate(f.date.value))return;
@@ -603,7 +611,7 @@ async function exportBackup(){
     for(const x of list)out.push({...x,blob:await toUrl(x.blob)});
     const d=new Date();
     download(new File([JSON.stringify({app:'kylogram',version:VERSION,exportedAt:d.toISOString(),state:data,photos:out})],`kylogram-backup-${iso(d)}_${pad(d.getHours())}-${pad(d.getMinutes())}.json`,{type:'application/json'}));
-    toast(`Backup je izvezen, fotografija: ${out.length}.`);
+    if(!window.Android)toast(`Backup je izvezen, fotografija: ${out.length}.`);
   }catch{toast('Izvoz nije uspio.')}
 }
 async function importBackup(file){
@@ -643,7 +651,7 @@ document.addEventListener('click',e=>{
   else if(d.entry)editEntry(d.kind,d.entry);
   else if(d.more){showAll[d.more]=!showAll[d.more];render()}
   else if(d.photo)openPhoto(t);
-  else if(d.themeSet){data.theme=d.themeSet;save();if(editing){document.documentElement.dataset.theme=data.theme;document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b===t))}else render()}
+  else if(d.themeSet){data.theme=d.themeSet;save();if(editing){document.documentElement.dataset.theme=data.theme;paintBars();document.querySelectorAll('[data-theme-set]').forEach(b=>b.setAttribute('aria-pressed',b===t))}else render()}
   else if(d.ics)shareIcs(data.reminders.find(r=>r.id===d.ics));
   else if(d.toggle){const r=data.reminders.find(r=>r.id===d.toggle);r.active=!r.active;save();renderReminders()}
   else if(d.delrem){data.reminders=data.reminders.filter(r=>r.id!==d.delrem);save();renderReminders()}
@@ -683,7 +691,7 @@ data=load();
 $('#remForm').elements.date.value=today();$('#remForm').elements.date.min=today();renderRepeat();
 $('#ver').textContent=`verzija ${VERSION} · ${BUILD}`;
 render();show(history.state?.p||'');
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
+if(!window.Android&&'serviceWorker' in navigator&&location.protocol!=='file:'){
   const had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)toast('Dostupna je nova verzija.','Osvježi',()=>location.reload())});
