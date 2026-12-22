@@ -4,13 +4,20 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const html = readFileSync(new URL('index.html', import.meta.url), 'utf8');
 const src = html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
-const L = vm.runInThisContext(`(()=>{${src};return {setLang:l=>lang=l,_,DICT,LANGS,COLORS,RANGES,LIMITS,BMI,DAYS,MONTHS,num,hr,clean,bmiClass,chart,yAxis,curve,status,trend,week,progress,backupDue,bmi,age,parseNum,isDate,ics,isActive,repeatText,day,readable,contrast,THEMES}})()`);
+const L = vm.runInThisContext(`(()=>{${src};return {setLang:l=>lang=l,_,DICT,LANGS,COLORS,RANGES,LIMITS,BMI,DAYS,MONTHS,num,hr,clean,bmiClass,chart,yAxis,curve,status,trend,week,progress,backupDue,bmi,age,ageText,bmiSeries,VIEWS,parseNum,isDate,ics,isActive,repeatText,day,readable,contrast,THEMES}})()`);
 
 L.setLang('hr');
 assert.equal(L.bmi(80, 200), 20);
 assert.deepEqual([12, 18.4, 18.5, 24.9, 25, 29.9, 30, 55].map(L.bmiClass), [0, 0, 1, 1, 2, 2, 3, 3]);
 assert.equal(L.age('2000-12-23', '2026-12-22'), 25);
 assert.equal(L.age('2000-12-22', '2026-12-22'), 26);
+for (const [b, on, txt] of [['1981-08-07', '2026-12-22', '45 godina, 4 mjeseca i 15 dana'], ['2020-12-22', '2026-12-22', '6 godina'], ['2026-12-22', '2026-12-22', '0 dana'], ['2026-12-23', '2026-12-22', ''],
+  ['2026-01-31', '2026-02-28', '28 dana'], ['2026-01-31', '2026-03-01', '1 mjesec i 1 dan'], ['2024-02-29', '2026-02-28', '1 godina, 11 mjeseci i 30 dana'], ['2025-12-31', '2027-01-01', '1 godina i 1 dan']]) assert.equal(L.ageText(b, on), txt, b + ' ' + on);
+L.setLang('en'); assert.equal(L.ageText('1981-08-07', '2026-12-22'), '45 years, 4 months and 15 days'); L.setLang('hr');
+const kid = { birth: '2018-01-01', weights: [{ date: '2026-01-01', kg: 30 }, { date: '2026-03-01', kg: 30 }], heights: [{ date: '2026-12-01', cm: 140 }, { date: '2026-02-01', cm: 130 }] };
+const bs = p => L.bmiSeries(p).map(x => [x.date, x.bmi]).join(' ');
+assert.equal(bs(kid), '2026-02-01,17.8 2026-03-01,17.8 2026-12-01,15.3', 'dijete raste, težina ista: BMI pada; prije prve visine ga nema');
+assert.equal(bs({ ...kid, birth: '' }).split(' ')[0], '2026-01-01,17.8'); assert.equal(bs({ birth: '', weights: [], heights: kid.heights }), ''); assert.equal(bs({ birth: '', weights: kid.weights, heights: [] }), '');
 assert.equal(L.parseNum('82,5'), 82.5);
 assert.equal(L.parseNum(' 82.5 '), 82.5);
 for (const bad of ['', '-5', '8a', '1e3', '82,']) assert.ok(Number.isNaN(L.parseNum(bad)), bad);
@@ -31,6 +38,10 @@ assert.equal(c('7').hits.length, 1); assert.equal(c('all', 75).hits.length, 4);
 assert.match(c('all', 75).svg, /class="goal"[^>]*stroke-dasharray/); assert.match(c('all').svg, /class="line"/);
 assert.doesNotMatch(c('all', 75).svg, /NaN|Infinity/);
 assert.equal(L.chart({ series: [{ color: '#fff', pts: [] }], range: 'all', width: 400 }), null);
+const hc = L.chart({ series: [{ color: '#fff', pts: kid.heights }], view: 'heights', range: 'all', width: 400 }); assert.equal(hc.hits.map(h => h.text).join('|'), '130 cm · 1. 2. 2026.|140 cm · 1. 12. 2026.'); assert.match(hc.svg, /Graf visine, 2 mjerenja/);
+assert.equal(L.chart({ series: [{ color: '#fff', pts: L.bmiSeries(kid) }], view: 'bmi', range: 'all', width: 400 }).hits.at(-1).text, '15,3 · 1. 12. 2026.');
+for (const v of Object.values(L.VIEWS)) for (const x of v.slice(0, 2)) assert.ok(Object.hasOwn(L.DICT.en, x) || x === 'BMI', x);
+assert.equal(L.clean({ people: [], view: 'x' }).state.view, 'weights'); assert.equal(L.clean({ people: [], view: 'bmi' }).state.view, 'bmi');
 assert.doesNotMatch(L.chart({ series: [{ color: '#fff', pts: [pts[0]] }], range: 'all', width: 400 }).svg, /NaN|Infinity/);
 // Trend: ne kasni za ravnomjernim padom, smiruje skokove, podnosi rupu i jedno mjerenje
 const T = kg => L.trend(kg.map(([t, k]) => ({ t, kg: k })));

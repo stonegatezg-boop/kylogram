@@ -77,8 +77,8 @@ select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/
 .people button{padding:0 14px}
 .people [aria-pressed=true]{background-color:var(--btn)}
 .people select{border:0;background-color:var(--card);font-size:17px;font-weight:600;text-overflow:ellipsis}
-.people .who+select{padding-left:48px}
-.people .who{position:absolute;left:8px;top:50%;display:grid;place-items:center;width:32px;height:32px;margin-top:-16px;border-radius:50%;background:var(--pc);font:700 16px/1 var(--body);pointer-events:none}
+.people .own select{background:var(--pc);color:inherit}
+.people .own svg{position:absolute;right:11px;top:50%;width:20px;margin-top:-10px;pointer-events:none}
 .hero{display:flex;justify-content:space-between;gap:8px}
 .hero>div{min-width:0}
 .hero .now{display:block;margin:10px 0 6px;font-size:clamp(46px,15.5vw,64px);font-weight:300;line-height:1.1;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -124,13 +124,16 @@ body:has(main:not([hidden]) .add) #toast{bottom:calc(84px + env(safe-area-inset-
 
 /* polaroid */
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:18px;padding:6px}
-.pola{display:block;width:100%;min-height:0;padding:9px 9px 34px;border-radius:2px;background:#fbfaf6;box-shadow:0 8px 20px #0009;transform:rotate(-1.5deg)}
+.pola{display:block;width:100%;min-height:0;padding:9px 9px 12px;border-radius:2px;background:#fbfaf6;box-shadow:0 8px 20px #0009;transform:rotate(-1.5deg)}
 .pola:nth-child(even){transform:rotate(1.2deg)}
 .pola:nth-child(3n){transform:rotate(.5deg)}
 .pola span{display:block;position:relative;aspect-ratio:1;background:#222}
+.pola small{display:block;min-height:34px;padding-top:8px;color:#333;font:400 12px/1.35 var(--body);text-align:center}
+.pola b{display:block}
+dialog .pola small{font-size:16px}
 .pola img{display:block;width:100%;height:100%;object-fit:cover}
 .pola span::after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 7px #000c,inset 0 0 3px #000a}
-dialog .pola{transform:none;padding:12px 12px 48px;margin-bottom:14px}
+dialog .pola{transform:none;padding:12px 12px 16px;margin-bottom:14px}
 dialog .pola span{aspect-ratio:auto}
 dialog .pola img{height:auto;max-height:60dvh;object-fit:contain}
 .file{position:relative;display:inline-flex;align-items:center;min-height:47px;padding:0 18px;border-radius:var(--rs);background:var(--field);color:var(--muted);font-size:14px;cursor:pointer}
@@ -165,7 +168,7 @@ legend{padding:0;font-size:14px;color:var(--muted)}
 .lang svg{width:22px;visibility:hidden}
 .lang[aria-pressed=true] svg{visibility:visible}
 #themes{display:grid;grid-template-columns:repeat(4,1fr);row-gap:4px;padding:12px!important}
-#themes button{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 0;background:none;box-shadow:none;border:0;color:var(--muted);font-size:12px;font-weight:400}
+#themes button{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px 0;background:none;box-shadow:none;border:0;color:var(--muted);font-size:min(12px,3.05vw);font-weight:400}
 #themes i{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--muted);border-radius:50%;background:var(--pc) content-box;padding:5px;color:#fff}
 #themes i svg{width:20px;visibility:hidden}
 #themes [aria-pressed=true]{color:inherit}
@@ -373,7 +376,7 @@ const DICT={en:{
   "Na dobrom putu":"On track",
   "Udaljava se od cilja":"Moving away from goal",
   "Cilj {} kg":"Goal {} kg",
-  "Graf težine, {} mjerenja":"Weight chart, {} entries",
+  "{}, {} mjerenja":"{}, {} entries",
   "Jednom ({})":"Once ({})",
   "Svaki dan":"Every day",
   "Svaki tjedan, {}":"Every week, {}",
@@ -415,6 +418,12 @@ const DICT={en:{
   "Prosjek 7 dana":"7-day average",
   "Tjedna promjena":"Weekly change",
   "Graf težine":"Weight chart",
+  "Graf visine":"Height chart",
+  "Graf BMI-ja":"BMI chart",
+  "Što graf prikazuje":"What the chart shows",
+  "Dodaj visinu za prikaz grafa.":"Add height to see the chart.",
+  "Dodaj težinu i visinu za prikaz grafa.":"Add weight and height to see the chart.",
+  "Za dob na fotografiji upiši datum rođenja pod „Uredi”.":"To show age on photos, add a date of birth under “Edit”.",
   "Povijest mjerenja ({})":"Entry history ({})",
   "Ukupna promjena":"Total change",
   "Dob":"Age",
@@ -436,7 +445,7 @@ const DICT={en:{
   "Slobodan izbor boje":"Pick any color",
   "Obriši osobu":"Delete person",
   "Spremi":"Save",
-  "Nema mjerenja u ovom razdoblju.":"No entries in this period.",
+  "Nema mjerenja u ovom razdoblju. Odaberi dulje.":"No entries in this period. Try a longer one.",
   "Dodaj prvi unos težine za prikaz grafa.":"Add your first weight to see the chart.",
   "Pohrana fotografija nije dostupna u ovom pregledniku.":"Photo storage is not available in this browser.",
   "Fotografija {}":"Photo {}",
@@ -500,6 +509,7 @@ function _(s,...v){const k=typeof s==='string'?s:s.join('{}');let i=0;return (DI
 const COLORS=[['Žuta','#e3ff00'],['Zelena','#11b882'],['Roza','#ff2bd6'],['Plava','#2a7bff']];
 const THEMES=['navy','light','dark','pink','rain','red','ocean','forest','lemon','sun','sunset','gold'],RENAMED={retro90:'gold',retro80:'pink',cream:'sun',green:'forest',orange:'sunset',purple:'rain',bordeaux:'red'},REPEATS=['','DAILY','WEEKLY','MONTHLY','MONTHDAY','YEARLY'],RANGES={7:'Tjedan',30:'Mjesec',365:'Godina',all:'Sve'};
 const LIMITS={weights:['kg',1,500,'Težina'],heights:['cm',30,250,'Visina']};
+const VIEWS={weights:['Težina','Graf težine','kg',' kg',1],heights:['Visina','Graf visine','cm',' cm',0],bmi:['BMI','Graf BMI-ja','bmi','',1]};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -520,6 +530,21 @@ const bmi=(kg,cm)=>kg/(cm/100)**2;
 const BMI=[[15,'Pothranjenost'],[18.5,'Normalna težina'],[25,'Prekomjerna težina'],[30,'Pretilost']];
 const bmiClass=b=>Math.max(0,BMI.findLastIndex(([from])=>b>=from));
 const age=(birth,on=today())=>+on.slice(0,4)-birth.slice(0,4)-(on.slice(5)<birth.slice(5)?1:0);
+// Točna dob, npr. „45 godina, 4 mjeseca i 15 dana”. Tko je rođen 31., u kraćem mjesecu puni ga prvog idućeg.
+function ageText(birth,on){
+  const [[y,m,d],[Y,M,D]]=[birth,on].map(s=>s.split('-').map(Number)),n=(Y-y)*12+M-m-(D<d?1:0);
+  if(on<birth)return '';
+  const last=new Date(Date.UTC(y,m+n,0)).getUTCDate(),days=day(on)-Date.UTC(y,m-1+n,Math.min(d,last))/864e5,loc=lang==='hr'?'hr-HR':'en-GB';
+  const parts=[[Math.floor(n/12),'year'],[n%12,'month'],[days,'day']].filter(([v,u])=>v||u==='day'&&!n);
+  return new Intl.ListFormat(loc).format(parts.map(([v,unit])=>new Intl.NumberFormat(loc,{style:'unit',unit,unitDisplay:'long'}).format(v)));
+}
+// BMI na svaki dan kad se mijenja težina ili visina. Prije prve izmjerene visine vrijedi ta prva, ali samo za odrasle: dijete je tada bilo niže.
+function bmiSeries(p){
+  const w=byDate(p.weights),h=byDate(p.heights),at=(a,date)=>a.findLast(x=>x.date<=date);
+  return [...new Set([...w,...h].map(x=>x.date))].sort().flatMap(date=>{
+    const kg=at(w,date)?.kg,cm=(at(h,date)||(p.birth&&age(p.birth,date)<18?null:h[0]))?.cm;
+    return kg&&cm?[{date,bmi:Math.round(bmi(kg,cm)*10)/10}]:[]});
+}
 const lum=hex=>{const [r,g,b]=[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
 // Boju osobe pomiče prema bijeloj ili crnoj samo za prikaz, dok nema kontrast 3:1 prema podlozi.
 const contrast=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return (x+.05)/(y+.05)};
@@ -545,7 +570,7 @@ function clean(raw){
   return {bad,state:{people,reminders,
     active:raw.active==='all'&&people.length||people.some(p=>p.id===raw.active)?raw.active:people[0]?.id??null,
     backupAt:isDate(raw.backupAt)?raw.backupAt:'',backupLater:isDate(raw.backupLater)?raw.backupLater:'',
-    lang:Object.hasOwn(LANGS,raw.lang)?raw.lang:'en',theme:THEMES.includes(raw.theme)?raw.theme:Object.hasOwn(RENAMED,raw.theme)?RENAMED[raw.theme]:'navy',range:Object.hasOwn(RANGES,raw.range)?String(raw.range):'30'}};
+    lang:Object.hasOwn(LANGS,raw.lang)?raw.lang:'en',theme:THEMES.includes(raw.theme)?raw.theme:Object.hasOwn(RENAMED,raw.theme)?RENAMED[raw.theme]:'navy',range:Object.hasOwn(RANGES,raw.range)?String(raw.range):'30',view:Object.hasOwn(VIEWS,raw.view)?raw.view:'weights'}};
 }
 
 // Zaglađeni trend: za svako mjerenje pravac kroz dotadašnja, s time da starija vrijede sve manje.
@@ -595,14 +620,15 @@ function curve(p){ // glatka krivulja kroz sve točke koja između dva mjerenja 
   const m=p.map((_,i)=>!i?d[0]:i===n?d[n-1]:d[i-1]*d[i]<=0?0:2*d[i-1]*d[i]/(d[i-1]+d[i]));
   return `M${p[0].join(' ')}`+h.map((w,i)=>`C${f(p[i][0]+w/3)} ${f(p[i][1]+m[i]*w/3)} ${f(p[i+1][0]-w/3)} ${f(p[i+1][1]-m[i+1]*w/3)} ${p[i+1].join(' ')}`).join('');
 }
-function chart({series,goal,range,width,now=today()}){
+function chart({series,goal,range,width,view='weights',now=today()}){
+  const [,title,key,unit,min0]=VIEWS[view];
   const from=range==='all'?-Infinity:day(now)-range;
   const vis=series.map(s=>({...s,pts:withDays(s.pts).filter(p=>p.t>=from)})).filter(s=>s.pts.length);
   if(!vis.length)return null;
   const flat=vis.flatMap(s=>s.pts),ts=flat.map(p=>p.t);
   let t0=range==='all'?Math.min(...ts):from,t1=range==='all'?Math.max(...ts):Math.max(day(now),...ts);
   if(t0===t1){t0--;t1++}
-  const {min,max,ticks}=yAxis(flat.map(p=>p.kg),goal);
+  const {min,max,ticks}=yAxis(flat.map(p=>p[key]),goal);
   const L=32,R=10,T=12,B=28,W=width,H=T+B+190;
   const x=t=>+(L+(t-t0)/(t1-t0)*(W-L-R)).toFixed(1),y=v=>+(T+(max-v)/(max-min)*(H-T-B)).toFixed(1);
   let o='';
@@ -613,15 +639,15 @@ function chart({series,goal,range,width,now=today()}){
   if(goal)o+=`<path class="goal" d="M${L} ${y(goal)}H${W-R}" stroke="var(--goal)" stroke-width="1.5" stroke-dasharray="8 7"/><text x="${W-R}" y="${y(goal)-6}" text-anchor="end" fill="var(--goal)">${_`Cilj ${num(goal,0)} kg`}</text>`;
   const hits=[];
   for(const s of vis){
-    const xy=s.pts.map(p=>[x(p.t),y(p.kg)]),many=xy.length>40;
+    const xy=s.pts.map(p=>[x(p.t),y(p[key])]),many=xy.length>40;
     if(xy.length>1){const c=curve(xy);
       if(vis.length===1)o+=`<path d="${c}V${H-B}H${xy[0][0]}Z" class="area" fill="${s.color}"/>`;
       o+=`<path class="line" color="${s.color}" d="${c}" fill="none" stroke="${s.color}" stroke-width="${many?2:3}" stroke-linejoin="round" stroke-linecap="round"/>`}
     s.pts.forEach((p,i)=>{const [a,b]=xy[i];
       if(!many||i===xy.length-1)o+=`<circle class="pt" cx="${a}" cy="${b}" r="3.4" stroke="${s.color}" stroke-width="2.4"/>`; // iznad 40 mjerenja točke bi prekrile liniju
-      hits.push({x:a,y:b,text:`${s.name?s.name+' · ':''}${num(p.kg)} kg · ${hr(p.date)}`})});
+      hits.push({x:a,y:b,text:`${s.name?s.name+' · ':''}${num(p[key],min0)}${unit} · ${hr(p.date)}`})});
   }
-  return {svg:`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${_`Graf težine, ${flat.length} mjerenja`}">${o}</svg>`,hits};
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${_`${_(title)}, ${flat.length} mjerenja`}">${o}</svg>`,hits};
 }
 
 const DAYS=['nedjeljom','ponedjeljkom','utorkom','srijedom','četvrtkom','petkom','subotom'];
@@ -645,7 +671,7 @@ function ics(r,stamp=new Date()){
 }
 </script>
 <script>
-const VERSION='1.2.1',BUILD='22.12.2026. 18:10',KEY='kilogram.v2';
+const VERSION='1.3.0',BUILD='22.12.2026. 18:26',KEY='kilogram.v2';
 const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg');
 let data,editing=null,photoUrls=[],photoRun=0;
 
@@ -746,8 +772,10 @@ function render(){
   if(!editing){drawChart();if(p)renderPhotos()}
 }
 const rangeSeg=()=>`<div class="seg" role="group" aria-label="${_('Razdoblje')}">${['7','30','365','all'].map(k=>`<button data-range="${k}" aria-pressed="${data.range===k}">${_(RANGES[k])}</button>`).join('')}</div>`;
-const initial=p=>{const c=onCard(p.color);return `<i class="who" aria-hidden="true" style="--pc:${c};color:${lum(c)>.18?'#000':'#fff'}">${esc([...p.name][0].toUpperCase())}</i>`};
-const peopleRow=()=>`<div class="row people"><label>${data.active==='all'?'':initial(person())}<select id="who" aria-label="${_('Osoba')}" style="margin-top:0">${data.active==='all'?'<option value="all" selected>'+_('Svi')+'</option>':''}${data.people.map(q=>`<option value="${q.id}" ${q.id===data.active?'selected':''}>${esc(q.name)}</option>`).join('')}</select></label>${data.active==='all'?'':`<button data-edit>${_('Uredi')}</button>`}<button data-all aria-pressed="${data.active==='all'}">${_('Svi')}</button><button data-new aria-label="${_('Dodaj osobu')}">＋</button></div>`;
+// gumb s imenom nosi boju osobe; strelica je zaseban crtež da prati boju teksta
+const own=p=>{const c=onCard(p.color);return `class="own" style="--pc:${c};color:${lum(c)>.18?'#000':'#fff'}"`};
+const viewSeg=()=>`<div class="seg" role="group" aria-label="${_('Što graf prikazuje')}">${Object.keys(VIEWS).map(k=>`<button data-view="${k}" aria-pressed="${data.view===k}">${_(VIEWS[k][0])}</button>`).join('')}</div>`;
+const peopleRow=()=>`<div class="row people"><label ${data.active==='all'?'':own(person())}><select id="who" aria-label="${_('Osoba')}" style="margin-top:0">${data.active==='all'?'<option value="all" selected>'+_('Svi')+'</option>':''}${data.people.map(q=>`<option value="${q.id}" ${q.id===data.active?'selected':''}>${esc(q.name)}</option>`).join('')}</select>${data.active==='all'?'':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'}</label>${data.active==='all'?'':`<button data-edit>${_('Uredi')}</button>`}<button data-all aria-pressed="${data.active==='all'}">${_('Svi')}</button><button data-new aria-label="${_('Dodaj osobu')}">＋</button></div>`;
 const backupCard=()=>backupDue(data)?`<section class="card"><p>${data.backupAt?_`Zadnji backup je od ${hr(data.backupAt)}.`:_('Još nemaš backup.')} ${_('Podaci postoje samo na ovom uređaju.')}</p><div class="row" style="margin-top:12px"><button class="pri" data-exp style="flex:1">${_('Izvezi')}</button><button data-later style="flex:1">${_('Kasnije')}</button></div></section>`:'';
 function facts(p){
   const w=byDate(p.weights),last=w.at(-1),h=latest(p.heights),a=p.birth?age(p.birth):null;
@@ -780,10 +808,10 @@ function personView(p){
   <div class="two"><section class="card"><span class="cap">${_('Prosjek 7 dana')}</span><b>${w.avg===null?'—':num(r1(w.avg))+' kg'}</b>${w.avg===null||w.prev===null?'':chip(w.avg-w.prev)}</section>
     <section class="card"><span class="cap">${_('Tjedna promjena')}</span><b>${w.rate===null?'—':signed(r1(w.rate))+' kg'}</b>${w.rate===null?'':chip(w.rate)}</section></div>
   ${bmiCard(f)}
-  <section class="card"><div class="head"><h2>${_('Graf težine')}</h2><span class="cap" id="rangeName">${_(RANGES[data.range])}</span></div>${rangeSeg()}<div class="chart" id="chart"></div>
+  <section class="card"><div class="head"><h2 id="chartName">${_(VIEWS[data.view][1])}</h2><span class="cap" id="rangeName">${_(RANGES[data.range])}</span></div>${viewSeg()}${rangeSeg()}<div class="chart" id="chart"></div>
     ${n?`<button data-go="his" style="width:100%;margin-top:10px;border-radius:var(--pill)">${_`Povijest mjerenja (${n})`}</button>`:''}</section>
   <section class="card"><dl class="stats"><div><dt>${_('Ukupna promjena')}</dt><dd>${f.diff===null?'—':signed(f.diff)+' kg'}</dd></div><div><dt>${_('Visina')}</dt><dd>${f.h?num(f.h.cm,0)+' cm':'—'}</dd></div><div><dt>${_('Dob')}</dt><dd>${f.a??'—'}</dd></div></dl></section>
-  <section class="card"><div class="head"><h2>${_('Fotografije')}</h2><label class="file">＋ ${_('Fotografiraj')}<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="photos" class="photos"></div><p class="muted">${_('Fotografije se čuvaju lokalno na uređaju.')}</p></section>
+  <section class="card"><div class="head"><h2>${_('Fotografije')}</h2><label class="file">＋ ${_('Fotografiraj')}<input type="file" id="shot" accept="image/*" capture="environment"></label></div><div id="photos" class="photos"></div><p class="muted">${_('Fotografije se čuvaju lokalno na uređaju.')}${p.birth?'':' '+_('Za dob na fotografiji upiši datum rođenja pod „Uredi”.')}</p></section>
   <button class="pri add" data-add="weights">＋ ${_('Unesi težinu')}</button></div>`;
 }
 function renderHistory(){
@@ -811,9 +839,9 @@ function formView(){
 }
 function drawChart(){
   const el=$('#chart');if(!el)return;
-  const p=person(),series=(p?[p]:data.people).map(q=>({name:p?'':q.name,color:onCard(p?accent(q):q.color),pts:q.weights}));
-  const c=chart({series,goal:p?.goal,range:data.range,width:Math.max(260,el.clientWidth)});
-  if(!c){el.innerHTML=`<p class="empty">${series.some(s=>s.pts.length)?_('Nema mjerenja u ovom razdoblju.'):_('Dodaj prvi unos težine za prikaz grafa.')}</p>`;el.onpointerdown=el.onpointermove=null;return}
+  const p=person(),view=p?data.view:'weights',series=(p?[p]:data.people).map(q=>({name:p?'':q.name,color:onCard(p?accent(q):q.color),pts:view==='bmi'?bmiSeries(q):q[view]}));
+  const c=chart({series,view,goal:view==='weights'?p?.goal:null,range:data.range,width:Math.max(260,el.clientWidth)});
+  if(!c){el.innerHTML=`<p class="empty">${series.some(s=>s.pts.length)?_('Nema mjerenja u ovom razdoblju. Odaberi dulje.'):{weights:_('Dodaj prvi unos težine za prikaz grafa.'),heights:_('Dodaj visinu za prikaz grafa.'),bmi:_('Dodaj težinu i visinu za prikaz grafa.')}[view]}</p>${p&&view!=='weights'&&!p.heights.length?`<button data-add="heights">＋ ${_('Dodaj visinu')}</button>`:''}`;el.onpointerdown=el.onpointermove=null;return}
   el.innerHTML=c.svg+'<div class="tip" hidden></div>';
   const tip=el.querySelector('.tip'),svg=el.querySelector('svg');
   el.onpointerdown=el.onpointermove=e=>{
@@ -827,14 +855,19 @@ function drawChart(){
 }
 
 /* ---------- fotografije ---------- */
+function caption(at,birth){ // ispis na polaroidu: dob na dan slikanja, ispod nje datum
+  if(!at)return '';
+  const on=iso(new Date(at)),a=birth?ageText(birth,on):'';
+  return `<small>${a?`<b>${a}</b>`:''}${hr(on)}</small>`;
+}
 async function renderPhotos(){
-  const run=++photoRun,who=data.active;let list;
+  const run=++photoRun,who=data.active,birth=person()?.birth;let list;
   try{list=(await photos('readonly',s=>s.getAll())).filter(x=>x.person===who).sort((a,b)=>(b.at||0)-(a.at||0))}
   catch{if($('#photos'))$('#photos').outerHTML=`<p class="muted">${_('Pohrana fotografija nije dostupna u ovom pregledniku.')}</p>`;return}
   const el=$('#photos');if(run!==photoRun||!el)return;
   photoUrls.forEach(URL.revokeObjectURL);photoUrls=list.map(x=>URL.createObjectURL(x.blob));
   el.hidden=!list.length;
-  el.innerHTML=list.map((x,i)=>`<button class="pola" data-photo="${esc(x.id)}"><span><img src="${photoUrls[i]}" alt="${_`Fotografija ${x.at?hr(iso(new Date(x.at))):esc(x.name)}`}"></span></button>`).join('');
+  el.innerHTML=list.map((x,i)=>`<button class="pola" data-photo="${esc(x.id)}"><span><img src="${photoUrls[i]}" alt="${_`Fotografija ${x.at?hr(iso(new Date(x.at))):esc(x.name)}`}"></span>${caption(x.at,birth)}</button>`).join('');
 }
 async function shrink(file){ // 1600 px drži backup dovoljno malim da se može izvesti
   const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
@@ -849,7 +882,7 @@ async function addPhoto(file,who){
 }
 async function openPhoto(btn){
   const src=btn.querySelector('img');
-  if(await ask(`<div class="pola"><span><img src="${src.src}" alt="${esc(src.alt)}"></span></div>`,[['',_('Zatvori')],['del',_('Obriši'),'bad']])!=='del')return;
+  if(await ask(`<div class="pola"><span><img src="${src.src}" alt="${esc(src.alt)}"></span>${btn.querySelector('small')?.outerHTML||''}</div>`,[['',_('Zatvori')],['del',_('Obriši'),'bad']])!=='del')return;
   if(!await confirmBad(_('Obrisati fotografiju?'),_('Fotografija se ne može vratiti.'),_('Obriši')))return;
   try{await photos('readwrite',s=>s.delete(btn.dataset.photo))}catch{toast(_('Brisanje nije uspjelo.'))}
   renderPhotos();
@@ -991,6 +1024,7 @@ document.addEventListener('click',e=>{
   else if(d.entry)editEntry(d.kind,d.entry);
   else if(d.add)addEntry(d.add);
   else if(d.step){const f=t.form.elements.val,v=parseNum(f.value);if(v)f.value=num(Math.max(1,Math.round((v+ +d.step)*100)/100))}
+  else if(d.view){data.view=d.view;save();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b===t));$('#chartName').textContent=_(VIEWS[d.view][1]);drawChart()}
   else if(d.range){data.range=d.range;save();document.querySelectorAll('[data-range]').forEach(b=>b.setAttribute('aria-pressed',b===t));if($('#rangeName'))$('#rangeName').textContent=_(RANGES[d.range]);drawChart()}
   else if('goal' in d)editGoal();
   else if('later' in d){data.backupLater=iso(new Date(Date.now()+7*864e5));save();render()}
