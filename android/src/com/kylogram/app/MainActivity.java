@@ -18,7 +18,6 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -116,7 +115,7 @@ public class MainActivity extends Activity {
     }
 
     private void message(String text) {
-        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        web.evaluateJavascript("toast(_('" + text + "'))", null); // prijevode ima samo stranica
     }
 
     @Override public void onBackPressed() {
