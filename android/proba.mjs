@@ -47,9 +47,16 @@ for (const [i, theme] of JSON.parse(await js("JSON.stringify([...new Set([...doc
 
 // Tipkovnica: polje pri dnu dugog dijaloga mora ostati vidljivo
 await js(`dlg.innerHTML='<p style="height:55vh">proba</p><input id="proba">';dlg.showModal()`); await wait(500);
-const box = JSON.parse(await js("(()=>{const r=$('#proba').getBoundingClientRect(),d=devicePixelRatio;return JSON.stringify([(r.x+r.width/2)*d,(r.y+r.height/2+screenY)*d])})()"));
+// Koliko je stranica pomaknuta od vrha ekrana: probni dodir javi gdje ga stranica vidi
+await js("addEventListener('pointerdown',e=>window.tapY=e.clientY*devicePixelRatio,{capture:true,once:true})");
+adb('shell', 'input', 'tap', String(w >> 1), String(h >> 1)); await until('dodir', () => js('window.tapY>0'));
+const top = (h >> 1) - await js('tapY'); console.log('gornji rub', top);
+adb('shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1');
+const box = JSON.parse(await js("(()=>{const r=$('#proba').getBoundingClientRect(),d=devicePixelRatio;return JSON.stringify([(r.x+r.width/2)*d,(r.y+r.height/2)*d])})()"));
+box[1] += top;
 const before = await js('innerHeight');
 adb('shell', 'input', 'tap', ...box.map(v => String(Math.round(v))));
+shot('4-prije');
 await until('tipkovnica smanji stranicu', async () => await js('innerHeight') < before - 100);
 await wait(1000); shot('4-tipkovnica');
 assert.ok(await js("document.activeElement.id==='proba'&&$('#proba').getBoundingClientRect().bottom<=innerHeight"), 'polje je iznad tipkovnice');
