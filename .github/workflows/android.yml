@@ -14,6 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         api: [34, 36]
+    env:
+      ANDROID_AVD_HOME: /tmp/avd
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,6 +27,7 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SM="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$SM/sdkmanager" "build-tools;36.0.0" "platforms;android-36" platform-tools emulator "system-images;android-${{ matrix.api }};google_apis;x86_64" >/dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$SM/avdmanager" create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_5
           mkdir -p ~/.android
           keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -dname CN=Debug -validity 9999
@@ -38,7 +41,8 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 &
-          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          EMU=$!; sleep 15; kill -0 $EMU || { cat /tmp/emu.log; exit 1; }
+          timeout 300 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -40 /tmp/emu.log; exit 1; }
           # ista datoteka koju bi dobio korisnik Playa: APK izvađen iz AAB-a
           java -jar ~/.cache/bundletool-*.jar build-apks --bundle=android/kylogram.aab --output=/tmp/k.apks --mode=universal --ks=/tmp/proba.jks --ks-pass=pass:probni --ks-key-alias=upload
           unzip -oq /tmp/k.apks universal.apk -d /tmp
