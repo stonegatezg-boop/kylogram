@@ -36,7 +36,8 @@ const size = JSON.parse(await js('JSON.stringify([innerWidth*devicePixelRatio,in
 console.log('ekran', w, h, 'stranica', size);
 assert.ok(size[1] < h - 60, 'stranica je ispod traka sustava');
 
-await js("go('home')"); await wait(500); assert.equal(await js('page'), 'home'); shot('2-postavke');
+await js("document.getElementById('gear').click()"); await wait(2500);
+assert.equal(await js('page'), 'home', 'gumb otvara postavke'); assert.ok(await js("$('#settings').offsetHeight>100&&main.hidden")); shot('2-postavke');
 await back(); assert.equal(await js('page'), '', 'natrag zatvara postavke'); assert.ok(front());
 await js("dlg.textContent='proba';dlg.showModal()"); await wait(500);
 await back(); assert.equal(await js('dlg.open'), false, 'natrag zatvara dijalog'); assert.ok(front());
