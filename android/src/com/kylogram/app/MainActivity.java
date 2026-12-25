@@ -6,10 +6,14 @@ import android.content.ClipData;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -18,6 +22,8 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -32,6 +38,7 @@ public class MainActivity extends Activity {
     private static final int PICK = 1, CAMERA = 2, SAVE = 3;
 
     private WebView web;
+    private FrameLayout root;
     private ValueCallback<Uri[]> chooser;
     private String photo, pendingText;
 
@@ -75,7 +82,21 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        root = new FrameLayout(this);
+        root.setBackgroundColor(Color.BLACK);
+        root.addView(web);
+        if (Build.VERSION.SDK_INT >= 35) {
+            // Od Androida 15 aplikacija se crta i ispod traka sustava, pa ih stranica preko ovog ruba ne dira.
+            getWindow().setNavigationBarContrastEnforced(false);
+            root.setOnApplyWindowInsetsListener((view, insets) -> {
+                Insets edge = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(edge.left, edge.top, edge.right, edge.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
+        // Android 16 više ne zove onBackPressed.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::back);
         web.loadUrl("https://" + HOST + "/");
     }
 
@@ -118,7 +139,9 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("toast(_('" + text + "'))", null); // prijevode ima samo stranica
     }
 
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { back(); }
+
+    private void back() {
         web.evaluateJavascript("nativeBack()", handled -> {
             if (!"true".equals(handled)) moveTaskToBack(true);
         });
@@ -145,6 +168,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void bars(String color, boolean light) {
             runOnUiThread(() -> {
                 int value = Color.parseColor(color);
+                root.setBackgroundColor(value); // od Androida 15 boja ispod traka dolazi odavde
+                if (Build.VERSION.SDK_INT >= 35) {
+                    int both = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    getWindow().getInsetsController().setSystemBarsAppearance(light ? both : 0, both);
+                    return;
+                }
                 getWindow().setStatusBarColor(value);
                 getWindow().setNavigationBarColor(value);
                 getWindow().getDecorView().setSystemUiVisibility(light

@@ -1,0 +1,56 @@
+# Gradi APK i AAB te na Androidu 16 i 14 provjerava pokretanje, trake sustava, tipkovnicu i tipku natrag.
+name: Android
+on:
+  push:
+    branches: [play-android16]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  provjera:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node test.mjs
+      - name: Alati
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SM/sdkmanager" "build-tools;36.0.0" "platforms;android-36" platform-tools emulator "system-images;android-${{ matrix.api }};google_apis;x86_64" >/dev/null
+          echo no | "$SM/avdmanager" create avd -n t -k "system-images;android-${{ matrix.api }};google_apis;x86_64" -d pixel_5
+          mkdir -p ~/.android
+          keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -dname CN=Debug -validity 9999
+          keytool -genkeypair -keystore /tmp/proba.jks -storepass probni -alias upload -keyalg RSA -dname CN=Proba -validity 30
+      - name: Gradnja
+        run: |
+          JAVA_HOME="$JAVA_HOME_17_X64" android/build.sh debug
+          JAVA_HOME="$JAVA_HOME_17_X64" KEYSTORE=/tmp/proba.jks KEYPASS=probni android/build.sh play
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging android/kylogram-debug.apk | grep -E 'package:|targetSdk|uses-permission' || true
+      - name: Proba na emulatoru
+        run: |
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 &
+          timeout 600 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          # ista datoteka koju bi dobio korisnik Playa: APK izvađen iz AAB-a
+          java -jar ~/.cache/bundletool-*.jar build-apks --bundle=android/kylogram.aab --output=/tmp/k.apks --mode=universal --ks=/tmp/proba.jks --ks-pass=pass:probni --ks-key-alias=upload
+          unzip -oq /tmp/k.apks universal.apk -d /tmp
+          adb install /tmp/universal.apk && adb shell am start -W -n com.kylogram.app/.MainActivity && sleep 8 && adb exec-out screencap -p > iz-aab.png
+          adb logcat -d -b crash | tail -40
+          test -n "$(adb shell pidof com.kylogram.app)"
+          adb uninstall com.kylogram.app
+          adb install android/kylogram-debug.apk
+          adb shell pm list packages com.kylogram.app
+          node android/proba.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snimke-android-${{ matrix.api }}
+          path: "*.png"
